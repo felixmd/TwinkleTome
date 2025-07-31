@@ -9,13 +9,20 @@ import SwiftUI
 
 struct ContentView: View {
     var body: some View {
-        VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Hello, world!")
+        NavigationView {
+            VStack {
+                Image(systemName: "star.fill")
+                    .imageScale(.large)
+                    .foregroundStyle(.yellow)
+                Text("Welcome to TwinkleTome")
+                    .font(.title)
+                Text("Your magical bedtime story creator")
+                    .font(.headline)
+                    .foregroundStyle(.secondary)
+            }
+            .padding()
+            .navigationTitle("TwinkleTome")
         }
-        .padding()
     }
 }
 

@@ -4,12 +4,12 @@ After reviewing the TwinkleTome PRD, I'll create a comprehensive task list that 
 
 ## Tasks
 
-- [ ] 1.0 Set up macOS Project and Basic Structure
-  - [ ] 1.1 Create new macOS app in Xcode (File → New → Project → macOS → App, use SwiftUI interface)
-  - [ ] 1.2 Set minimum deployment target to macOS 13.0 (Ventura) in project settings
-  - [ ] 1.3 Create folder structure: Views/, Models/, ViewModels/, Services/, Resources/
-  - [ ] 1.4 Add app icon and set up Info.plist with app name "TwinkleTome"
-  - [ ] 1.5 Create ContentView.swift as main container with NavigationView
+- [X] 1.0 Set up macOS Project and Basic Structure
+  - [X] 1.1 Create new macOS app in Xcode (File → New → Project → macOS → App, use SwiftUI interface)
+  - [X] 1.2 Set minimum deployment target to macOS 13.0 (Ventura) in project settings
+  - [X] 1.3 Create folder structure: Views/, Models/, ViewModels/, Services/, Resources/
+  - [X] 1.4 Add app icon and set up Info.plist with app name "TwinkleTome"
+  - [X] 1.5 Create ContentView.swift as main container with NavigationView
 
 - [ ] 2.0 Design Data Models and Core Structures
   - [ ] 2.1 Create StoryTheme enum with cases (mouse, fox, dragon, unicorn, robot, magicForest)
