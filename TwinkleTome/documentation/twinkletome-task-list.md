@@ -11,12 +11,12 @@ After reviewing the TwinkleTome PRD, I'll create a comprehensive task list that 
   - [X] 1.4 Add app icon and set up Info.plist with app name "TwinkleTome"
   - [X] 1.5 Create ContentView.swift as main container with NavigationView
 
-- [ ] 2.0 Design Data Models and Core Structures
-  - [ ] 2.1 Create StoryTheme enum with cases (mouse, fox, dragon, unicorn, robot, magicForest)
-  - [ ] 2.2 Create Moral enum with cases (kindness, bravery, honesty, friendship, sharing, none)
-  - [ ] 2.3 Create Story model struct with properties: id (UUID), title, content, theme, childName, moral, createdDate
-  - [ ] 2.4 Create StoryRequest model for LLM input parameters
-  - [ ] 2.5 Add Codable conformance to Story model for JSON serialization
+- [X] 2.0 Design Data Models and Core Structures
+  - [X] 2.1 Create StoryTheme enum with cases (mouse, fox, dragon, unicorn, robot, bear)
+  - [X] 2.2 Create Moral enum with cases (kindness, bravery, honesty, friendship, sharing, none)
+  - [X] 2.3 Create Story model struct with properties: id (UUID), title, content, theme, childName, moral, createdDate
+  - [X] 2.4 Create StoryRequest model for LLM input parameters
+  - [X] 2.5 Add Codable conformance to Story model for JSON serialization
 
 - [ ] 3.0 Implement Theme Selection Grid UI
   - [ ] 3.1 Create ThemeSelectionView.swift with LazyVGrid for 2-column layout
@@ -102,8 +102,8 @@ After reviewing the TwinkleTome PRD, I'll create a comprehensive task list that 
 - `TwinkleTomeApp.swift` - Main app entry point
 - `ContentView.swift` - Root view container
 - `Models/Story.swift` - Story data model
-- `Models/StoryTheme.swift` - Theme enumeration
-- `Models/Moral.swift` - Moral enumeration
+- `Models/StoryThemes.swift` - Theme enumeration
+- `Models/Morals.swift` - Moral enumeration
 - `Views/ThemeSelectionView.swift` - Theme grid UI
 - `Views/ThemeTileView.swift` - Individual theme tile
 - `Views/PersonalizationView.swift` - Name and moral input
