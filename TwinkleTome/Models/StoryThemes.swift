@@ -18,17 +18,17 @@ enum StoryTheme: String, CaseIterable, Codable {
     var displayName: String {
         switch self {
         case .mouse:
-            return "Story of a Mouse"
+            return "Little Mouse, Big Dreams"
         case .fox:
-            return "Story of a Fox"
+            return "Clever Fox Adventures"
         case .dragon:
-            return "Dragon Adventure"
+            return "Friendly Dragon Tales"
         case .unicorn:
-            return "Unicorn Magic"
+            return "Magical Unicorn Stories"
         case .robot:
-            return "Robot Friend"
+            return "Helpful Robot Friends"
         case .bear:
-            return "Bear's Journey"
+            return "Gentle Bear Journeys"
         }
     }
     
@@ -39,17 +39,17 @@ enum StoryTheme: String, CaseIterable, Codable {
     var description: String {
         switch self {
         case .mouse:
-            return "A tiny mouse with big dreams"
+            return "Tiny mice with enormous hearts and courage"
         case .fox:
-            return "A clever fox on an adventure"
+            return "Clever foxes solving problems with wit and wisdom"
         case .dragon:
-            return "A friendly dragon's tale"
+            return "Gentle dragons who breathe kindness instead of fire"
         case .unicorn:
-            return "Magical unicorn stories"
+            return "Magical unicorns spreading rainbows and wonder"
         case .robot:
-            return "A helpful robot companion"
+            return "Kind robots with caring circuits and helpful gears"
         case .bear:
-            return "A gentle bear's adventure"
+            return "Cuddly bears exploring forests and making friends"
         }
     }
 }

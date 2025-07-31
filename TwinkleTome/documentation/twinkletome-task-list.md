@@ -18,13 +18,13 @@ After reviewing the TwinkleTome PRD, I'll create a comprehensive task list that 
   - [X] 2.4 Create StoryRequest model for LLM input parameters
   - [X] 2.5 Add Codable conformance to Story model for JSON serialization
 
-- [ ] 3.0 Implement Theme Selection Grid UI
-  - [ ] 3.1 Create ThemeSelectionView.swift with LazyVGrid for 2-column layout
-  - [ ] 3.2 Create ThemeTileView component with Image, Text, and RoundedRectangle background
-  - [ ] 3.3 Add @State property for selectedTheme in ThemeSelectionView
-  - [ ] 3.4 Implement tile selection with .scaleEffect() modifier for press animation
-  - [ ] 3.5 Add theme images to Assets.xcassets (create colorful illustrations for each theme)
-  - [ ] 3.6 Apply gradient backgrounds and shadow effects to tiles using .background() and .shadow()
+- [X] 3.0 Implement Theme Selection Grid UI
+  - [X] 3.1 Create ThemeSelectionView.swift with LazyVGrid for 2-column layout
+  - [X] 3.2 Create ThemeTileView component with Image, Text, and RoundedRectangle background
+  - [X] 3.3 Add @State property for selectedTheme in ThemeSelectionView
+  - [X] 3.4 Implement tile selection with .scaleEffect() modifier for press animation
+  - [X] 3.5 Add theme images to Assets.xcassets (create colorful illustrations for each theme)
+  - [X] 3.6 Apply gradient backgrounds and shadow effects to tiles using .background() and .shadow()
 
 - [ ] 4.0 Build Personalization Form UI
   - [ ] 4.1 Create PersonalizationView.swift with VStack layout

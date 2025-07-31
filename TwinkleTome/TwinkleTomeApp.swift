@@ -13,5 +13,7 @@ struct TwinkleTomeApp: App {
         WindowGroup {
             ContentView()
         }
+        .windowResizability(.contentSize)
+        .defaultSize(width: 700, height: 800)
     }
 }
