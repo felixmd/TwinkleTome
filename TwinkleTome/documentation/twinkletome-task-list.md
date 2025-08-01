@@ -26,21 +26,21 @@ After reviewing the TwinkleTome PRD, I'll create a comprehensive task list that 
   - [X] 3.5 Add theme images to Assets.xcassets (create colorful illustrations for each theme)
   - [X] 3.6 Apply gradient backgrounds and shadow effects to tiles using .background() and .shadow()
 
-- [ ] 4.0 Build Personalization Form UI
-  - [ ] 4.1 Create PersonalizationView.swift with VStack layout
-  - [ ] 4.2 Add TextField for child's name with .textFieldStyle(RoundedBorderTextFieldStyle())
-  - [ ] 4.3 Create custom Picker for moral selection with icon display
-  - [ ] 4.4 Design moral icons (heart for kindness, shield for bravery, etc.) in SF Symbols or custom
-  - [ ] 4.5 Add "Create My Story" button with .buttonStyle() for pulsing animation
-  - [ ] 4.6 Implement form validation to enable button only when theme is selected
+- [X] 4.0 Build Personalization Form UI
+  - [X] 4.1 Create PersonalizationView.swift with VStack layout
+  - [X] 4.2 Add TextField for child's name with .textFieldStyle(RoundedBorderTextFieldStyle())
+  - [X] 4.3 Create custom Picker for moral selection with icon display
+  - [X] 4.4 Design moral icons (heart for kindness, shield for bravery, etc.) in SF Symbols or custom
+  - [X] 4.5 Add "Create My Story" button with .buttonStyle() for pulsing animation
+  - [X] 4.6 Implement form validation to enable button only when theme is selected
 
 - [ ] 5.0 Integrate Local LLM for Story Generation
-  - [ ] 5.1 Research and select appropriate local LLM framework (e.g., LLaMA.cpp, CoreML models)
-  - [ ] 5.2 Add LLM framework to project via Swift Package Manager or manual integration
-  - [ ] 5.3 Create LLMService.swift class with story generation method
-  - [ ] 5.4 Download and bundle small LLM model file (e.g., 1-2GB model) with app
-  - [ ] 5.5 Implement prompt engineering in generateStory() method with theme/name/moral parameters
-  - [ ] 5.6 Add error handling for LLM failures with fallback messages
+  - [ ] 5.1 Set up LLM Service (OllamaLLMService.swift)- configure to use ollama running on local machine with "gemma3n" as the LLM. Make sure model name is a variable, so that it can be swapped at a later date.
+  - [ ] 5.2 Define protocols to be used with LLM, so that the chosen LLM implementation can be swapped for another implementation (for example, move to MLX once MLX starts supporting this model) in the future when needed
+  - [ ] 5.3 Create story generation method
+  - [ ] 5.4 Implement prompt engineering in generateStory() method with theme/name/moral parameters
+  - [ ] 5.5 Add error handling for LLM failures with fallback messages
+  - [ ] 5.6 Add a "heartbeat" test case to validate LLM model can be laoded and that it is responding to prompts 
 
 - [ ] 6.0 Create Story Display View
   - [ ] 6.1 Create StoryDisplayView.swift with ScrollView for story content
