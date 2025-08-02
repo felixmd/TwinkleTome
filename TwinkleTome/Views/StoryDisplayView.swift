@@ -1,0 +1,366 @@
+//
+//  StoryDisplayView.swift
+//  TwinkleTome
+//
+//  Created by Felix Devasia on 7/31/25.
+//
+
+import SwiftUI
+
+struct StoryDisplayView: View {
+    let story: Story
+    var navigationPath: Binding<NavigationPath>? = nil
+    @State private var isStarred: Bool = false
+    @State private var showingSaveConfirmation: Bool = false
+    @State private var isSaving: Bool = false
+    @State private var saveError: String? = nil
+    @Environment(\.dismiss) private var dismiss
+    
+    private let fileManager = FileManagerService()
+    
+    var body: some View {
+        GeometryReader { geometry in
+            ScrollView {
+                VStack(spacing: 20) {
+                    headerSection
+                    storyContentSection
+                    actionButtonsSection
+                }
+            }
+            .background(backgroundView)
+        }
+        .alert("Story Saved!", isPresented: $showingSaveConfirmation) {
+            Button("OK") { }
+        } message: {
+            Text("Your magical story has been saved successfully!")
+        }
+        .alert("Save Error", isPresented: .constant(saveError != nil)) {
+            Button("OK") { 
+                saveError = nil 
+            }
+        } message: {
+            Text(saveError ?? "Unknown error occurred while saving the story.")
+        }
+    }
+    
+    // MARK: - View Components
+    private var headerSection: some View {
+        VStack(spacing: 12) {
+            navigationBar
+            storyTitle
+            storyMetadata
+        }
+    }
+    
+    private var navigationBar: some View {
+        HStack {
+            backButton
+            Spacer()
+            StarButton(isStarred: $isStarred) {
+                withAnimation(.spring()) {
+                    isStarred.toggle()
+                }
+            }
+        }
+        .padding(.horizontal, 20)
+        .padding(.top, 10)
+    }
+    
+    private var backButton: some View {
+        Button(action: {
+            if let navigationPath = navigationPath {
+                // Clear the navigation path to go back to theme selection
+                navigationPath.wrappedValue.removeLast(navigationPath.wrappedValue.count)
+            } else {
+                dismiss()
+            }
+        }) {
+            HStack(spacing: 8) {
+                Image(systemName: "chevron.left")
+                Text("Back")
+            }
+            .font(.headline)
+            .foregroundColor(.white)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 8)
+            .background(
+                RoundedRectangle(cornerRadius: 20)
+                    .fill(Color.black.opacity(0.3))
+            )
+        }
+        .buttonStyle(PlainButtonStyle())
+    }
+    
+    private var storyTitle: some View {
+        Text(story.displayTitle)
+            .font(.storyTitle(size: 28))
+            .foregroundColor(.white)
+            .multilineTextAlignment(.center)
+            .shadow(color: .black.opacity(0.3), radius: 2, x: 1, y: 1)
+            .padding(.horizontal, 20)
+    }
+    
+    private var storyMetadata: some View {
+        HStack(spacing: 16) {
+            if story.moral != .none {
+                HStack(spacing: 4) {
+                    Image(systemName: story.moral.iconName)
+                        .foregroundColor(moralIconColor(for: story.moral))
+                    Text(story.moral.displayName)
+                        .font(.subheadline)
+                        .foregroundColor(.white.opacity(0.8))
+                }
+            }
+            
+            Text("• \(story.formattedDate)")
+                .font(.subheadline)
+                .foregroundColor(.white.opacity(0.6))
+        }
+    }
+    
+    private var storyContentSection: some View {
+        VStack(spacing: 16) {
+            storyTextWithGlow
+        }
+    }
+    
+    private var storyTextWithGlow: some View {
+        Text(story.content)
+            .font(.storyBody(size: 18))
+            .lineSpacing(12)
+            .foregroundColor(Color(red: 0.2, green: 0.1, blue: 0.0))
+            .padding(30)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(MagicalParchment())
+            .overlay(
+                // Primary glowing border
+                RoundedRectangle(cornerRadius: 12)
+                    .stroke(
+                        LinearGradient(
+                            gradient: Gradient(colors: [
+                                Color.yellow.opacity(0.8),
+                                Color.orange.opacity(0.6),
+                                Color.yellow.opacity(0.4)
+                            ]),
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        ),
+                        lineWidth: 2
+                    )
+                    .blur(radius: 1)
+            )
+            .overlay(
+                // Secondary outer glow
+                RoundedRectangle(cornerRadius: 12)
+                    .stroke(Color.yellow.opacity(0.3), lineWidth: 4)
+                    .blur(radius: 4)
+            )
+            .overlay(
+                // Tertiary soft glow
+                RoundedRectangle(cornerRadius: 12)
+                    .stroke(Color.yellow.opacity(0.2), lineWidth: 8)
+                    .blur(radius: 8)
+            )
+            .padding(.horizontal, 20)
+    }
+    
+    private var actionButtonsSection: some View {
+        VStack(spacing: 12) {
+            saveStoryButton
+            createAnotherStoryButton
+        }
+        .padding(.horizontal, 20)
+        .padding(.bottom, 30)
+    }
+    
+    private var saveStoryButton: some View {
+        Button(action: {
+            Task {
+                await saveStory()
+            }
+        }) {
+            saveButtonContent
+        }
+        .buttonStyle(PlainButtonStyle())
+        .disabled(isSaving)
+    }
+    
+    private var saveButtonContent: some View {
+        HStack(spacing: 12) {
+            if isSaving {
+                ProgressView()
+                    .progressViewStyle(CircularProgressViewStyle(tint: .white))
+                    .scaleEffect(0.8)
+            } else {
+                Image(systemName: "square.and.arrow.down")
+                    .font(.system(size: 18, weight: .semibold))
+            }
+            Text(isSaving ? "Saving..." : "Save Story")
+                .font(.headline)
+                .fontWeight(.semibold)
+        }
+        .foregroundColor(.white)
+        .padding(.vertical, 14)
+        .padding(.horizontal, 32)
+        .background(saveButtonBackground)
+        .cornerRadius(12)
+        .overlay(saveButtonOverlay)
+        .shadow(color: saveButtonShadowColor.opacity(0.4), radius: 6, x: 0, y: 3)
+        .shadow(color: saveButtonShadowColor.opacity(0.2), radius: 12, x: 0, y: 0)
+    }
+    
+    private var saveButtonBackground: some View {
+        LinearGradient(
+            gradient: Gradient(colors: isSaving ? [.gray, .gray.opacity(0.8)] : [.green, .mint]),
+            startPoint: .leading,
+            endPoint: .trailing
+        )
+    }
+    
+    private var saveButtonOverlay: some View {
+        RoundedRectangle(cornerRadius: 12)
+            .stroke(saveButtonBorderColor.opacity(0.6), lineWidth: 2)
+            .blur(radius: 2)
+    }
+    
+    private var saveButtonBorderColor: Color {
+        isSaving ? .gray : .green
+    }
+    
+    private var saveButtonShadowColor: Color {
+        isSaving ? .gray : .green
+    }
+    
+    private var createAnotherStoryButton: some View {
+        Button(action: {
+            if let navigationPath = navigationPath {
+                // Clear the navigation path to go back to theme selection
+                navigationPath.wrappedValue.removeLast(navigationPath.wrappedValue.count)
+            } else {
+                dismiss()
+            }
+        }) {
+            HStack(spacing: 12) {
+                Image(systemName: "plus.circle")
+                    .font(.system(size: 18, weight: .semibold))
+                Text("Create Another Story")
+                    .font(.headline)
+                    .fontWeight(.semibold)
+            }
+            .foregroundColor(.white)
+            .padding(.vertical, 14)
+            .padding(.horizontal, 32)
+            .background(
+                LinearGradient(
+                    gradient: Gradient(colors: [.purple, .blue]),
+                    startPoint: .leading,
+                    endPoint: .trailing
+                )
+            )
+            .cornerRadius(12)
+            .overlay(
+                RoundedRectangle(cornerRadius: 12)
+                    .stroke(Color.purple.opacity(0.6), lineWidth: 2)
+                    .blur(radius: 2)
+            )
+            .shadow(color: .purple.opacity(0.4), radius: 6, x: 0, y: 3)
+            .shadow(color: .purple.opacity(0.2), radius: 12, x: 0, y: 0)
+        }
+        .buttonStyle(PlainButtonStyle())
+    }
+    
+    private var backgroundView: some View {
+        LinearGradient(
+            gradient: Gradient(colors: [.black.opacity(0.8), .indigo.opacity(0.6)]),
+            startPoint: .top,
+            endPoint: .bottom
+        )
+        .overlay(starryBackground)
+        .edgesIgnoringSafeArea(.all)
+    }
+    
+    private var starryBackground: some View {
+        ForEach(0..<20, id: \.self) { _ in
+            Circle()
+                .fill(Color.white.opacity(Double.random(in: 0.3...0.8)))
+                .frame(width: 2, height: 2)
+                .position(
+                    x: CGFloat.random(in: 0...800),
+                    y: CGFloat.random(in: 0...1000)
+                )
+        }
+    }
+    
+    // MARK: - Helper Functions
+    private func saveStory() async {
+        guard !isSaving else { return }
+        
+        withAnimation(.easeInOut(duration: 0.3)) {
+            isSaving = true
+        }
+        
+        do {
+            try await fileManager.saveStory(story)
+            
+            // Success feedback with delay for better UX
+            try await Task.sleep(nanoseconds: 500_000_000) // 0.5 second delay
+            
+            withAnimation(.spring()) {
+                isSaving = false
+                showingSaveConfirmation = true
+            }
+        } catch {
+            // Error handling with user-friendly messages
+            withAnimation(.easeInOut(duration: 0.3)) {
+                isSaving = false
+            }
+            
+            if let fileError = error as? FileManagerError {
+                saveError = fileError.localizedDescription
+            } else {
+                saveError = "Failed to save story: \(error.localizedDescription)"
+            }
+        }
+    }
+    
+    private func moralIconColor(for moral: Moral) -> Color {
+        switch moral {
+        case .kindness:
+            return .red
+        case .bravery:
+            return .blue
+        case .honesty:
+            return .green
+        case .friendship:
+            return .purple
+        case .sharing:
+            return .orange
+        case .none:
+            return .gray
+        }
+    }
+}
+
+// MARK: - Star Button Component
+struct StarButton: View {
+    @Binding var isStarred: Bool
+    let action: () -> Void
+    
+    var body: some View {
+        Button(action: {
+            action()
+        }) {
+            Image(systemName: isStarred ? "star.fill" : "star")
+                .font(.system(size: 24, weight: .medium))
+                .foregroundColor(isStarred ? .yellow : .white.opacity(0.7))
+                .scaleEffect(isStarred ? 1.2 : 1.0)
+                .rotationEffect(.degrees(isStarred ? 360 : 0))
+        }
+        .buttonStyle(PlainButtonStyle())
+        .animation(.spring(response: 0.6, dampingFraction: 0.6), value: isStarred)
+    }
+}
+
+#Preview {
+    StoryDisplayView(story: Story.sampleStory)
+}

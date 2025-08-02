@@ -6,8 +6,19 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXContainerItemProxy section */
+		11FB74402E3CD8D900C8DB11 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 11FB73F72E3B1C0700C8DB11 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 11FB73FE2E3B1C0700C8DB11;
+			remoteInfo = TwinkleTome;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
 		11FB73FF2E3B1C0700C8DB11 /* TwinkleTome.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TwinkleTome.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		11FB743A2E3CD8D900C8DB11 /* TwinkleTomeTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TwinkleTomeTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -18,6 +29,19 @@
 			);
 			target = 11FB73FE2E3B1C0700C8DB11 /* TwinkleTome */;
 		};
+		11FB74482E3CDA4100C8DB11 /* Exceptions for "TwinkleTome" folder in "TwinkleTomeTests" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Models/Morals.swift,
+				Models/Story.swift,
+				Models/StoryRequest.swift,
+				Models/StoryThemes.swift,
+				Services/LLMService.swift,
+				Services/MockLLMService.swift,
+				Services/OllamaLLMService.swift,
+			);
+			target = 11FB74392E3CD8D900C8DB11 /* TwinkleTomeTests */;
+		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -25,14 +49,27 @@
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
 				11FB74192E3BA45700C8DB11 /* Exceptions for "TwinkleTome" folder in "TwinkleTome" target */,
+				11FB74482E3CDA4100C8DB11 /* Exceptions for "TwinkleTome" folder in "TwinkleTomeTests" target */,
 			);
 			path = TwinkleTome;
+			sourceTree = "<group>";
+		};
+		11FB743B2E3CD8D900C8DB11 /* TwinkleTomeTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = TwinkleTomeTests;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		11FB73FC2E3B1C0700C8DB11 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		11FB74372E3CD8D900C8DB11 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -46,6 +83,7 @@
 			isa = PBXGroup;
 			children = (
 				11FB74012E3B1C0700C8DB11 /* TwinkleTome */,
+				11FB743B2E3CD8D900C8DB11 /* TwinkleTomeTests */,
 				11FB74002E3B1C0700C8DB11 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -54,6 +92,7 @@
 			isa = PBXGroup;
 			children = (
 				11FB73FF2E3B1C0700C8DB11 /* TwinkleTome.app */,
+				11FB743A2E3CD8D900C8DB11 /* TwinkleTomeTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -83,6 +122,29 @@
 			productReference = 11FB73FF2E3B1C0700C8DB11 /* TwinkleTome.app */;
 			productType = "com.apple.product-type.application";
 		};
+		11FB74392E3CD8D900C8DB11 /* TwinkleTomeTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 11FB74422E3CD8D900C8DB11 /* Build configuration list for PBXNativeTarget "TwinkleTomeTests" */;
+			buildPhases = (
+				11FB74362E3CD8D900C8DB11 /* Sources */,
+				11FB74372E3CD8D900C8DB11 /* Frameworks */,
+				11FB74382E3CD8D900C8DB11 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				11FB74412E3CD8D900C8DB11 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				11FB743B2E3CD8D900C8DB11 /* TwinkleTomeTests */,
+			);
+			name = TwinkleTomeTests;
+			packageProductDependencies = (
+			);
+			productName = TwinkleTomeTests;
+			productReference = 11FB743A2E3CD8D900C8DB11 /* TwinkleTomeTests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -95,6 +157,10 @@
 				TargetAttributes = {
 					11FB73FE2E3B1C0700C8DB11 = {
 						CreatedOnToolsVersion = 16.4;
+					};
+					11FB74392E3CD8D900C8DB11 = {
+						CreatedOnToolsVersion = 16.4;
+						TestTargetID = 11FB73FE2E3B1C0700C8DB11;
 					};
 				};
 			};
@@ -113,12 +179,20 @@
 			projectRoot = "";
 			targets = (
 				11FB73FE2E3B1C0700C8DB11 /* TwinkleTome */,
+				11FB74392E3CD8D900C8DB11 /* TwinkleTomeTests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
 		11FB73FD2E3B1C0700C8DB11 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		11FB74382E3CD8D900C8DB11 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -135,7 +209,22 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		11FB74362E3CD8D900C8DB11 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		11FB74412E3CD8D900C8DB11 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 11FB73FE2E3B1C0700C8DB11 /* TwinkleTome */;
+			targetProxy = 11FB74402E3CD8D900C8DB11 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		11FB74092E3B1C0800C8DB11 /* Debug */ = {
@@ -318,6 +407,38 @@
 			};
 			name = Release;
 		};
+		11FB74432E3CD8D900C8DB11 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 52P65PMY5A;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.felix.twinkletome.TwinkleTomeTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TEST_TARGET_NAME = TwinkleTome;
+			};
+			name = Debug;
+		};
+		11FB74442E3CD8D900C8DB11 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 52P65PMY5A;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.felix.twinkletome.TwinkleTomeTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TEST_TARGET_NAME = TwinkleTome;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -335,6 +456,15 @@
 			buildConfigurations = (
 				11FB740C2E3B1C0800C8DB11 /* Debug */,
 				11FB740D2E3B1C0800C8DB11 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		11FB74422E3CD8D900C8DB11 /* Build configuration list for PBXNativeTarget "TwinkleTomeTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				11FB74432E3CD8D900C8DB11 /* Debug */,
+				11FB74442E3CD8D900C8DB11 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

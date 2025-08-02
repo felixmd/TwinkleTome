@@ -34,29 +34,29 @@ After reviewing the TwinkleTome PRD, I'll create a comprehensive task list that 
   - [X] 4.5 Add "Create My Story" button with .buttonStyle() for pulsing animation
   - [X] 4.6 Implement form validation to enable button only when theme is selected
 
-- [ ] 5.0 Integrate Local LLM for Story Generation
-  - [ ] 5.1 Set up LLM Service (OllamaLLMService.swift)- configure to use ollama running on local machine with "gemma3n" as the LLM. Make sure model name is a variable, so that it can be swapped at a later date.
-  - [ ] 5.2 Define protocols to be used with LLM, so that the chosen LLM implementation can be swapped for another implementation (for example, move to MLX once MLX starts supporting this model) in the future when needed
-  - [ ] 5.3 Create story generation method
-  - [ ] 5.4 Implement prompt engineering in generateStory() method with theme/name/moral parameters
-  - [ ] 5.5 Add error handling for LLM failures with fallback messages
-  - [ ] 5.6 Add a "heartbeat" test case to validate LLM model can be laoded and that it is responding to prompts 
+- [X] 5.0 Integrate Local LLM for Story Generation
+  - [X] 5.1 Set up LLM Service (OllamaLLMService.swift)- configure to use ollama running on local machine with "gemma3n" as the LLM. Make sure model name is a variable, so that it can be swapped at a later date.
+  - [X] 5.2 Define protocols to be used with LLM, so that the chosen LLM implementation can be swapped for another implementation (for example, move to MLX once MLX starts supporting this model) in the future when needed
+  - [X] 5.3 Add a "heartbeat" test case to validate LLM model can be laoded and that it is responding to prompts 
+  - [X] 5.4 Create function for generating story with LLM (generateStory() 
+  - [X] 5.5 Implement prompt engineering in generateStory() method with theme/name/moral parameters
+  - [X] 5.6 Add error handling for LLM failures with fallback messages
 
-- [ ] 6.0 Create Story Display View
-  - [ ] 6.1 Create StoryDisplayView.swift with ScrollView for story content
-  - [ ] 6.2 Design parchment paper background using Image or custom Shape
-  - [ ] 6.3 Apply custom font (e.g., "Noteworthy", "Chalkduster") to story text
-  - [ ] 6.4 Add glowing border effect using .overlay() with RoundedRectangle
-  - [ ] 6.5 Create StarButton component for favoriting with .rotationEffect() animation
-  - [ ] 6.6 Implement "Save Story" button with confirmation feedback
+- [X] 6.0 Create Story Display View
+  - [X] 6.1 Create StoryDisplayView.swift with ScrollView for story content
+  - [X] 6.2 Design parchment paper background using Image or custom Shape
+  - [X] 6.3 Apply custom font (e.g., "Noteworthy", "Chalkduster") to story text
+  - [X] 6.4 Add glowing border effect using .overlay() with RoundedRectangle
+  - [X] 6.5 Create StarButton component for favoriting with .rotationEffect() animation
+  - [X] 6.6 Implement "Save Story" button with confirmation feedback
 
 - [ ] 7.0 Implement Story Saving and Loading
-  - [ ] 7.1 Create FileManagerService.swift for handling file operations
-  - [ ] 7.2 Define app's Documents directory path using FileManager.default.urls()
-  - [ ] 7.3 Implement saveStory() method to write Story as JSON to Documents folder
-  - [ ] 7.4 Create loadAllStories() method to read all JSON files from Documents
-  - [ ] 7.5 Add error handling for file permissions and disk space issues
-  - [ ] 7.6 Implement deleteStory() method for story management
+  - [X] 7.1 Create FileManagerService.swift for handling file operations
+  - [X] 7.2 Define app's Documents directory path using FileManager.default.urls()
+  - [X] 7.3 Implement saveStory() method to write Story as JSON to Documents folder
+  - [X] 7.4 Create loadAllStories() method to read all JSON files from Documents
+  - [X] 7.5 Add error handling for file permissions and disk space issues
+  - [X] 7.6 Implement deleteStory() method for story management
 
 - [ ] 8.0 Build Saved Stories List View
   - [ ] 8.1 Create SavedStoriesView.swift with List or LazyVStack

@@ -8,10 +8,17 @@
 import SwiftUI
 
 struct ThemeSelectionView: View {
+    @Binding var navigationPath: NavigationPath
     @State private var selectedTheme: StoryTheme?
     @State private var childName: String = ""
     @State private var selectedMoral: Moral = .none
     @State private var isPersonalizationExpanded: Bool = false
+    
+    @State private var viewModel = StoryGenerationViewModel()
+    
+    init(navigationPath: Binding<NavigationPath>) {
+        self._navigationPath = navigationPath
+    }
     
     let columns = [
         GridItem(.fixed(280), spacing: 40),
@@ -183,11 +190,20 @@ struct ThemeSelectionView: View {
                     // Continue Button
                     if selectedTheme != nil {
                         Button(action: {
-                            // TODO: Navigate to story generation/display
                             if let theme = selectedTheme {
-                                print("Creating story for theme: \(theme)")
-                                print("Child name: \(childName.isEmpty ? "None" : childName)")
-                                print("Selected moral: \(selectedMoral)")
+                                navigationPath.append("loading")
+                                Task {
+                                    await viewModel.generateStory(
+                                        theme: theme,
+                                        childName: childName.isEmpty ? nil : childName,
+                                        moral: selectedMoral
+                                    )
+                                    // Replace loading screen with story display
+                                    if viewModel.generatedStory != nil {
+                                        navigationPath.removeLast() // Remove "loading"
+                                        navigationPath.append("story")
+                                    }
+                                }
                             }
                         }) {
                             HStack {
@@ -226,6 +242,28 @@ struct ThemeSelectionView: View {
                 .edgesIgnoringSafeArea(.all)
             )
             .animation(.easeInOut(duration: 0.3), value: selectedTheme)
+        }
+        .navigationDestination(for: String.self) { destination in
+            switch destination {
+            case "loading":
+                LoadingView(
+                    theme: selectedTheme ?? .mouse,
+                    childName: childName.isEmpty ? nil : childName
+                )
+                .navigationBarBackButtonHidden(true)
+            case "story":
+                if let story = viewModel.generatedStory {
+                    StoryDisplayView(story: story, navigationPath: $navigationPath)
+                        .navigationBarBackButtonHidden(true)
+                } else {
+                    ErrorView(message: "Story generation failed") {
+                        navigationPath.removeLast(navigationPath.count)
+                        viewModel.reset()
+                    }
+                }
+            default:
+                EmptyView()
+            }
         }
     }
     
@@ -315,6 +353,53 @@ struct ThemeSelectionView: View {
     }
 }
 
+// MARK: - Error View
+struct ErrorView: View {
+    let message: String
+    let onDismiss: () -> Void
+    
+    var body: some View {
+        VStack(spacing: 20) {
+            Image(systemName: "exclamationmark.triangle")
+                .font(.system(size: 50))
+                .foregroundColor(.orange)
+            
+            Text("Oops! Something went wrong")
+                .font(.title2)
+                .fontWeight(.bold)
+                .foregroundColor(.white)
+            
+            Text(message)
+                .font(.body)
+                .foregroundColor(.white.opacity(0.8))
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 20)
+            
+            Button(action: onDismiss) {
+                Text("Try Again")
+                    .font(.headline)
+                    .foregroundColor(.white)
+                    .padding(.vertical, 12)
+                    .padding(.horizontal, 24)
+                    .background(Color.blue)
+                    .cornerRadius(8)
+            }
+            .buttonStyle(PlainButtonStyle())
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(
+            LinearGradient(
+                gradient: Gradient(colors: [.black.opacity(0.9), .red.opacity(0.3)]),
+                startPoint: .top,
+                endPoint: .bottom
+            )
+            .edgesIgnoringSafeArea(.all)
+        )
+    }
+}
+
 #Preview {
-    ThemeSelectionView()
+    NavigationStack {
+        ThemeSelectionView(navigationPath: .constant(NavigationPath()))
+    }
 }

@@ -8,9 +8,11 @@
 import SwiftUI
 
 struct ContentView: View {
+    @State private var navigationPath = NavigationPath()
+    
     var body: some View {
-        NavigationStack {
-            ThemeSelectionView()
+        NavigationStack(path: $navigationPath) {
+            ThemeSelectionView(navigationPath: $navigationPath)
                 .navigationTitle("TwinkleTome")
         }
     }
