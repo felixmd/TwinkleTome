@@ -14,6 +14,8 @@ struct LoadingView: View {
     @State private var animationPhase = 0.0
     @State private var sparkleOpacity = 0.3
     @State private var animationTrigger: Bool = false
+    @State private var starOpacities: [Double] = Array(repeating: 0.3, count: 15)
+    @State private var twinkleTimer: Timer?
     
     var body: some View {
         VStack(spacing: 30) {
@@ -25,7 +27,11 @@ struct LoadingView: View {
         .background(backgroundView)
         .onAppear {
             startAnimations()
+            startTwinkleTimer()
             animationTrigger = true
+        }
+        .onDisappear {
+            stopTwinkleTimer()
         }
     }
     
@@ -150,22 +156,22 @@ struct LoadingView: View {
     
     private var gradientBackground: some View {
         LinearGradient(
-            gradient: Gradient(colors: [.black.opacity(0.9), .purple.opacity(0.4)]),
+            gradient: Gradient(colors: [.black, .purple]),
             startPoint: .top,
             endPoint: .bottom
         )
     }
     
     private var twinklingStars: some View {
-        ForEach(0..<15, id: \.self) { _ in
+        ForEach(0..<15, id: \.self) { index in
             Circle()
-                .fill(Color.white.opacity(Double.random(in: 0.2...0.6)))
+                .fill(Color.white)
                 .frame(width: 2, height: 2)
                 .position(
                     x: CGFloat.random(in: 0...600),
                     y: CGFloat.random(in: 0...800)
                 )
-                .opacity(sparkleOpacity)
+                .opacity(starOpacities[index])
         }
     }
     
@@ -223,6 +229,26 @@ struct LoadingView: View {
             "Gathering enchanted words..."
         ]
         return messages.randomElement() ?? "Weaving pure magic..."
+    }
+    
+    // MARK: - Timer-based Twinkling
+    private func startTwinkleTimer() {
+        twinkleTimer = Timer.scheduledTimer(withTimeInterval: 0.3, repeats: true) { _ in
+            // Randomly update 3-5 stars each cycle for natural twinkling
+            let starsToUpdate = Int.random(in: 3...5)
+            let indicesToUpdate = (0..<15).shuffled().prefix(starsToUpdate)
+            
+            withAnimation(.easeInOut(duration: 0.5)) {
+                for index in indicesToUpdate {
+                    starOpacities[index] = Double.random(in: 0.1...0.9)
+                }
+            }
+        }
+    }
+    
+    private func stopTwinkleTimer() {
+        twinkleTimer?.invalidate()
+        twinkleTimer = nil
     }
 }
 

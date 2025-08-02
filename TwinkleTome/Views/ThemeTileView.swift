@@ -13,6 +13,8 @@ struct ThemeTileView: View {
     let action: () -> Void
     
     @State private var isPressed = false
+    @State private var glowAnimationPhase: Double = 0.0
+    @State private var glowTimer: Timer?
     
     var body: some View {
         Button(action: {
@@ -88,23 +90,23 @@ struct ThemeTileView: View {
                         ),
                         lineWidth: isSelected ? 3 : 2
                     )
-                    .blur(radius: 1)
+                    .blur(radius: isSelected ? (1 + sin(glowAnimationPhase * .pi * 4) * 0.5) : 1)
             )
             .overlay(
                 // Secondary outer glow
                 RoundedRectangle(cornerRadius: 16)
                     .stroke(glowColor.opacity(isSelected ? 0.4 : 0.2), lineWidth: 4)
-                    .blur(radius: 4)
+                    .blur(radius: isSelected ? (4 + sin(glowAnimationPhase * .pi * 3) * 1.0) : 4)
             )
             .overlay(
                 // Tertiary soft glow
                 RoundedRectangle(cornerRadius: 16)
                     .stroke(glowColor.opacity(isSelected ? 0.3 : 0.1), lineWidth: 8)
-                    .blur(radius: 8)
+                    .blur(radius: isSelected ? (8 + sin(glowAnimationPhase * .pi * 2) * 2.0) : 8)
             )
             .scaleEffect(isPressed ? 0.95 : (isSelected ? 1.05 : 1.0))
             .shadow(
-                color: isSelected ? Color.yellow.opacity(0.5) : Color.black.opacity(0.3),
+                color: animatedShadowColor.opacity(isSelected ? 0.6 : 0.3),
                 radius: isSelected ? 12 : 6,
                 x: 0,
                 y: isSelected ? 6 : 3
@@ -113,6 +115,12 @@ struct ThemeTileView: View {
         .buttonStyle(PlainButtonStyle())
         .animation(.easeInOut(duration: 0.2), value: isSelected)
         .animation(.easeInOut(duration: 0.1), value: isPressed)
+        .onAppear {
+            startGlowAnimation()
+        }
+        .onDisappear {
+            stopGlowAnimation()
+        }
     }
     
     private var themeSystemImage: String {
@@ -137,7 +145,7 @@ struct ThemeTileView: View {
         case .mouse:
             return .purple  // Much more vibrant and kid-friendly!
         case .hare:
-            return .brown   // Natural earthy brown for hares
+            return .orange  // Vibrant orange for energetic, speedy hares!
         case .dragon:
             return .green   // Changed to green for fierce forest dragon!
         case .unicorn:
@@ -150,8 +158,40 @@ struct ThemeTileView: View {
     }
     
     private var glowColor: Color {
-        // Use theme color for glow, but yellow when selected for special effect
-        return isSelected ? .yellow : themeColor
+        if isSelected {
+            // Animated rainbow glow for selected tiles
+            let hue = (glowAnimationPhase * 360).truncatingRemainder(dividingBy: 360) / 360
+            return Color(hue: hue, saturation: 0.8, brightness: 0.9)
+        } else {
+            // Subtle animated theme color for unselected tiles
+            let intensity = 0.5 + sin(glowAnimationPhase * .pi * 2) * 0.3
+            return themeColor.opacity(intensity)
+        }
+    }
+    
+    private var animatedShadowColor: Color {
+        if isSelected {
+            // Rainbow shadow for selected tiles
+            let hue = ((glowAnimationPhase + 0.1) * 360).truncatingRemainder(dividingBy: 360) / 360
+            return Color(hue: hue, saturation: 0.7, brightness: 0.8)
+        } else {
+            return Color.black.opacity(0.3)
+        }
+    }
+    
+    // MARK: - Animation Functions
+    private func startGlowAnimation() {
+        glowTimer = Timer.scheduledTimer(withTimeInterval: 0.05, repeats: true) { _ in
+            glowAnimationPhase += 0.01
+            if glowAnimationPhase >= 1.0 {
+                glowAnimationPhase = 0.0
+            }
+        }
+    }
+    
+    private func stopGlowAnimation() {
+        glowTimer?.invalidate()
+        glowTimer = nil
     }
 }
 

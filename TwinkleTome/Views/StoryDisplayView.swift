@@ -17,6 +17,8 @@ struct StoryDisplayView: View {
     @State private var showingTranslationMenu: Bool = false
     @State private var translationViewModel = TranslationViewModel()
     @State private var animationTrigger: Bool = false
+    @State private var starOpacities: [Double] = Array(repeating: 0.5, count: 20)
+    @State private var twinkleTimer: Timer?
     @Environment(\.dismiss) private var dismiss
     
     private let storyStorage = StoryStorageService.shared
@@ -50,6 +52,12 @@ struct StoryDisplayView: View {
             }
         } message: {
             Text(translationViewModel.errorMessage ?? "Unknown translation error occurred")
+        }
+        .onAppear {
+            startTwinkleTimer()
+        }
+        .onDisappear {
+            stopTwinkleTimer()
         }
     }
     
@@ -299,7 +307,7 @@ struct StoryDisplayView: View {
     
     private var backgroundView: some View {
         LinearGradient(
-            gradient: Gradient(colors: [.black.opacity(0.8), .indigo.opacity(0.6)]),
+            gradient: Gradient(colors: [.black, .indigo]),
             startPoint: .top,
             endPoint: .bottom
         )
@@ -308,14 +316,15 @@ struct StoryDisplayView: View {
     }
     
     private var starryBackground: some View {
-        ForEach(0..<20, id: \.self) { _ in
+        ForEach(0..<20, id: \.self) { index in
             Circle()
-                .fill(Color.white.opacity(Double.random(in: 0.3...0.8)))
+                .fill(Color.white)
                 .frame(width: 2, height: 2)
                 .position(
                     x: CGFloat.random(in: 0...800),
                     y: CGFloat.random(in: 0...1000)
                 )
+                .opacity(starOpacities[index])
         }
     }
     
@@ -619,6 +628,26 @@ struct StoryDisplayView: View {
         case .none:
             return .gray
         }
+    }
+    
+    // MARK: - Timer-based Twinkling
+    private func startTwinkleTimer() {
+        twinkleTimer = Timer.scheduledTimer(withTimeInterval: 0.4, repeats: true) { _ in
+            // Randomly update 4-6 stars each cycle for natural twinkling
+            let starsToUpdate = Int.random(in: 4...6)
+            let indicesToUpdate = (0..<20).shuffled().prefix(starsToUpdate)
+            
+            withAnimation(.easeInOut(duration: 0.6)) {
+                for index in indicesToUpdate {
+                    starOpacities[index] = Double.random(in: 0.2...0.9)
+                }
+            }
+        }
+    }
+    
+    private func stopTwinkleTimer() {
+        twinkleTimer?.invalidate()
+        twinkleTimer = nil
     }
 }
 

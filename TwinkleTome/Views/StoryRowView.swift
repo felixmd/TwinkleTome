@@ -196,7 +196,7 @@ struct StoryRowView: View {
         case .mouse:
             return [.purple, .indigo]  // Bright, magical colors for kids!
         case .hare:
-            return [.brown, .orange]   // Earthy brown to warm orange gradient!
+            return [.orange, .red]     // Vibrant orange to red gradient for speedy hares!
         case .dragon:
             return [.green, .teal]     // Forest dragon with emerald colors!
         case .unicorn:

@@ -203,7 +203,9 @@ struct ThemeSelectionView: View {
                                 print("DEBUG: Set currentLoadingTheme to: \(theme)")
                                 print("DEBUG: Set currentLoadingChildName to: \(childName.isEmpty ? "nil" : childName)")
                                 
-                                navigationPath.append("loading")
+                                withAnimation(.easeInOut(duration: 0.8)) {
+                                    navigationPath.append("loading")
+                                }
                                 Task {
                                     await viewModel.generateStory(
                                         theme: theme,
@@ -230,14 +232,18 @@ struct ThemeSelectionView: View {
                                         
                                         await MainActor.run {
                                             print("DEBUG: About to navigate, currentGeneratedStory is: \(currentGeneratedStory?.displayTitle ?? "nil")")
-                                            navigationPath.removeLast() // Remove "loading"
-                                            navigationPath.append("story")
+                                            withAnimation(.easeInOut(duration: 0.8)) {
+                                                navigationPath.removeLast() // Remove "loading"
+                                                navigationPath.append("story")
+                                            }
                                         }
                                     } else {
                                         print("ERROR: No story was generated")
                                         await MainActor.run {
                                             // Navigate back to theme selection if generation failed
-                                            navigationPath.removeLast()
+                                            withAnimation(.easeInOut(duration: 0.5)) {
+                                                navigationPath.removeLast()
+                                            }
                                         }
                                     }
                                 }

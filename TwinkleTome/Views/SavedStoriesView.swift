@@ -178,8 +178,10 @@ struct SavedStoriesView: View {
             LazyVStack(spacing: 12) {
                 ForEach(storyStorage.savedStories) { story in
                     StoryRowView(story: story, onTap: {
-                        // Navigate to story display
-                        navigationPath.append("savedStory:\(story.id.uuidString)")
+                        // Navigate to story display with page turn animation
+                        withAnimation(.easeInOut(duration: 0.8)) {
+                            navigationPath.append("savedStory:\(story.id.uuidString)")
+                        }
                     }, onDelete: {
                         storyToDelete = story
                         showingDeleteAlert = true

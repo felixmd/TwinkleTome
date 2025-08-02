@@ -65,13 +65,13 @@ After reviewing the TwinkleTome PRD, I'll create a comprehensive task list that 
   - [X] 8.4 Add delete functionality
   - [X] 8.5 Create empty state view when no stories are saved
 
-- [ ] 9.0 Add Magical Animations and Visual Effects
-  - [ ] 9.1 Create starry night background using SpriteKit or custom SwiftUI shapes
-  - [ ] 9.2 Implement twinkling star animation using Timer and .opacity() transitions
-  - [ ] 9.3 Add tile glow effect using .shadow() with animated color
-  - [ ] 9.4 Create page turn transition between views using .transition()
-  - [ ] 9.5 Implement button pulse animation using .scaleEffect() with repeating animation
-  - [ ] 9.6 Add particle effects for story generation using CAEmitterLayer or SwiftUI
+- [X] 9.0 Add Magical Animations and Visual Effects
+  - [X] 9.1 Create starry night background using SpriteKit or custom SwiftUI shapes
+  - [X] 9.2 Implement twinkling star animation using Timer and .opacity() transitions
+  - [X] 9.3 Add tile glow effect using .shadow() with animated color
+  - [X] 9.4 Create page turn transition between views using .transition()
+  - [X] 9.5 Implement button pulse animation using .scaleEffect() with repeating animation
+  - [X] 9.6 Add particle effects for story generation using CAEmitterLayer or SwiftUI
 
 - [ ] 10.0 Implement App Navigation and State Management
   - [ ] 10.1 Create AppViewModel.swift as @MainActor @Observable class

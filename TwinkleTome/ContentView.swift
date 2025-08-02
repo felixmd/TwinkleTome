@@ -25,19 +25,24 @@ struct ContentView: View {
                 .navigationTitle("TwinkleTome")
                 .navigationDestination(for: String.self) { destination in
                     let _ = print("DEBUG: NavigationDestination called with: \(destination), currentGeneratedStory exists: \(currentGeneratedStory != nil)")
-            if destination == "savedStories" {
+                    
+                    Group {
+                        if destination == "savedStories" {
                 SavedStoriesView(navigationPath: $navigationPath)
                     .frame(minWidth: 700, minHeight: 800)
+                    .transition(.opacity.combined(with: .scale))
             } else if destination.hasPrefix("savedStory:") {
                 let storyId = String(destination.dropFirst("savedStory:".count))
                 SavedStoryDetailView(storyId: storyId, navigationPath: $navigationPath)
                     .frame(minWidth: 700, minHeight: 800)
+                    .transition(.opacity.combined(with: .scale))
             } else if destination == "loading" {
                 LoadingView(
                     theme: currentLoadingTheme ?? .unicorn,  // Default to unicorn theme if nil
                     childName: currentLoadingChildName
                 )
                 .frame(minWidth: 700, minHeight: 800)
+                .transition(.opacity.combined(with: .scale))
                 .onAppear {
                     let displayTheme = currentLoadingTheme ?? .unicorn
                     print("DEBUG: LoadingView appearing with theme: \(displayTheme)")
@@ -50,6 +55,7 @@ struct ContentView: View {
                     StoryDisplayView(story: story, navigationPath: $navigationPath)
                         .frame(minWidth: 700, minHeight: 800)
                         .navigationBarBackButtonHidden(true)
+                        .transition(.opacity.combined(with: .scale))
                         .onAppear {
                             print("DEBUG: Displaying story: \(story.displayTitle)")
                         }
@@ -73,6 +79,8 @@ struct ContentView: View {
                     }
                 }
             }
+                    }
+                    .animation(.easeInOut(duration: 0.8), value: navigationPath.count)
         }
         }
         .onAppear {
@@ -97,8 +105,10 @@ struct ContentView: View {
             Task {
                 await storyStorage.refreshStories()
                 await MainActor.run {
-                    navigationPath.removeLast(navigationPath.count)
-                    navigationPath.append("savedStories")
+                    withAnimation(.easeInOut(duration: 0.8)) {
+                        navigationPath.removeLast(navigationPath.count)
+                        navigationPath.append("savedStories")
+                    }
                 }
             }
         }
@@ -108,8 +118,10 @@ struct ContentView: View {
             object: nil,
             queue: .main
         ) { _ in
-            // Clear navigation path to go to theme selection
-            navigationPath.removeLast(navigationPath.count)
+            // Clear navigation path to go to theme selection with animation
+            withAnimation(.easeInOut(duration: 0.8)) {
+                navigationPath.removeLast(navigationPath.count)
+            }
         }
     }
     
