@@ -25,11 +25,17 @@ class FileManagerService: FileManagerServiceProtocol {
                                             create: false)
         let storiesURL = documentsURL.appendingPathComponent("TwinkleTomeStories")
         
+        print("DEBUG: Documents directory: \(documentsURL.path)")
+        print("DEBUG: Stories directory: \(storiesURL.path)")
+        
         // Create the directory if it doesn't exist
         if !fileManager.fileExists(atPath: storiesURL.path) {
+            print("DEBUG: Stories directory doesn't exist, creating...")
             try fileManager.createDirectory(at: storiesURL,
                                           withIntermediateDirectories: true,
                                           attributes: nil)
+        } else {
+            print("DEBUG: Stories directory exists")
         }
         
         return storiesURL
@@ -52,9 +58,16 @@ class FileManagerService: FileManagerServiceProtocol {
     /// Load all saved stories from the Documents directory
     func loadAllStories() async throws -> [Story] {
         let storiesDirectory = try getStoriesDirectoryURL()
+        print("DEBUG: Loading stories from: \(storiesDirectory.path)")
+        
         let fileURLs = try fileManager.contentsOfDirectory(at: storiesDirectory,
                                                          includingPropertiesForKeys: nil,
                                                          options: .skipsHiddenFiles)
+        
+        print("DEBUG: Found \(fileURLs.count) files in stories directory")
+        for fileURL in fileURLs {
+            print("DEBUG: File: \(fileURL.lastPathComponent)")
+        }
         
         var stories: [Story] = []
         let decoder = JSONDecoder()
@@ -62,15 +75,18 @@ class FileManagerService: FileManagerServiceProtocol {
         
         for fileURL in fileURLs where fileURL.pathExtension == "json" {
             do {
+                print("DEBUG: Loading story from: \(fileURL.lastPathComponent)")
                 let jsonData = try Data(contentsOf: fileURL)
                 let story = try decoder.decode(Story.self, from: jsonData)
+                print("DEBUG: Successfully loaded story: \(story.id.uuidString) - \(story.displayTitle)")
                 stories.append(story)
             } catch {
-                print("Failed to load story from \(fileURL.lastPathComponent): \(error)")
+                print("ERROR: Failed to load story from \(fileURL.lastPathComponent): \(error)")
                 // Continue loading other stories even if one fails
             }
         }
         
+        print("DEBUG: Total stories loaded: \(stories.count)")
         // Sort by creation date, newest first
         return stories.sorted { $0.createdDate > $1.createdDate }
     }

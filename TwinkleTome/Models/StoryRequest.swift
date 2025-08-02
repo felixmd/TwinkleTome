@@ -48,7 +48,7 @@ struct StoryRequest: Codable {
 // MARK: - Sample Data for Development
 extension StoryRequest {
     static let sampleRequest = StoryRequest(
-        theme: .fox,
+        theme: .hare,
         childName: "Emma",
         moral: .kindness,
         wordCount: 150

@@ -83,13 +83,6 @@ struct AgeSpots: View {
             ]
             
             for spot in spots {
-                // Create gradient for coffee stain effect
-                let gradient = Gradient(colors: [
-                    Color.brown.opacity(0.2),
-                    Color.brown.opacity(0.1),
-                    Color.brown.opacity(0.05)
-                ])
-                
                 // Create ellipse path for the spot
                 let spotPath = Path(ellipseIn: CGRect(
                     x: spot.x - spot.radius,

@@ -7,6 +7,31 @@
 
 import Foundation
 
+// MARK: - Translation Language Enum
+enum TranslationLanguage: String, CaseIterable {
+    case spanish = "Spanish"
+    case french = "French"
+    case german = "German"
+    case italian = "Italian"
+    
+    var displayName: String {
+        return self.rawValue
+    }
+    
+    var flag: String {
+        switch self {
+        case .spanish:
+            return "🇪🇸"
+        case .french:
+            return "🇫🇷"
+        case .german:
+            return "🇩🇪"
+        case .italian:
+            return "🇮🇹"
+        }
+    }
+}
+
 // MARK: - LLM Service Protocol
 protocol LLMService {
     /// Test if the LLM service is available and responding
@@ -14,6 +39,9 @@ protocol LLMService {
     
     /// Generate a story based on the provided request
     func generateStory(request: StoryRequest) async throws -> String
+    
+    /// Translate story content to the specified language
+    func translateStory(_ content: String, to language: TranslationLanguage) async throws -> String
     
     /// Get the current model name being used
     var modelName: String { get }

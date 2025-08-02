@@ -72,13 +72,35 @@ struct ThemeTileView: View {
                             endPoint: .bottomTrailing
                         )
                     )
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 16)
-                            .stroke(
-                                isSelected ? Color.yellow : Color.white.opacity(0.3),
-                                lineWidth: isSelected ? 3 : 1
-                            )
+            )
+            .overlay(
+                // Primary glowing border
+                RoundedRectangle(cornerRadius: 16)
+                    .stroke(
+                        LinearGradient(
+                            gradient: Gradient(colors: [
+                                glowColor.opacity(0.8),
+                                glowColor.opacity(0.6),
+                                glowColor.opacity(0.4)
+                            ]),
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        ),
+                        lineWidth: isSelected ? 3 : 2
                     )
+                    .blur(radius: 1)
+            )
+            .overlay(
+                // Secondary outer glow
+                RoundedRectangle(cornerRadius: 16)
+                    .stroke(glowColor.opacity(isSelected ? 0.4 : 0.2), lineWidth: 4)
+                    .blur(radius: 4)
+            )
+            .overlay(
+                // Tertiary soft glow
+                RoundedRectangle(cornerRadius: 16)
+                    .stroke(glowColor.opacity(isSelected ? 0.3 : 0.1), lineWidth: 8)
+                    .blur(radius: 8)
             )
             .scaleEffect(isPressed ? 0.95 : (isSelected ? 1.05 : 1.0))
             .shadow(
@@ -97,12 +119,12 @@ struct ThemeTileView: View {
         switch theme {
         case .mouse:
             return "pawprint.fill" // Tiny paws
-        case .fox:
-            return "leaf.arrow.triangle.circlepath" // Clever nature symbol
+        case .hare:
+            return "hare.fill" // Perfect hare SF Symbol!
         case .dragon:
-            return "flame.fill" // Fire breather
+            return "flame.fill" // Classic fire-breathing dragon!
         case .unicorn:
-            return "sparkles" // Rainbow magic
+            return "moon.stars.fill" // Celestial magic with stars!
         case .robot:
             return "gearshape.2.fill" // Sparkle gears
         case .bear:
@@ -113,25 +135,30 @@ struct ThemeTileView: View {
     private var themeColor: Color {
         switch theme {
         case .mouse:
-            return .gray
-        case .fox:
-            return .orange
+            return .purple  // Much more vibrant and kid-friendly!
+        case .hare:
+            return .brown   // Natural earthy brown for hares
         case .dragon:
-            return .red
+            return .green   // Changed to green for fierce forest dragon!
         case .unicorn:
-            return .pink
+            return .cyan    // Changed to magical cyan/turquoise!
         case .robot:
             return .blue
         case .bear:
             return .mint
         }
     }
+    
+    private var glowColor: Color {
+        // Use theme color for glow, but yellow when selected for special effect
+        return isSelected ? .yellow : themeColor
+    }
 }
 
 #Preview {
     VStack {
         HStack {
-            ThemeTileView(theme: .fox, isSelected: false) { }
+            ThemeTileView(theme: .hare, isSelected: false) { }
             ThemeTileView(theme: .unicorn, isSelected: true) { }
         }
         HStack {

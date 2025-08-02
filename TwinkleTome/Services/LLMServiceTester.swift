@@ -29,7 +29,7 @@ class LLMServiceTester {
         // Test 2: Basic story generation
         print("\n2. Testing basic story generation...")
         let basicRequest = StoryRequest(
-            theme: .fox,
+            theme: .hare,
             childName: nil,
             moral: .none,
             wordCount: 150

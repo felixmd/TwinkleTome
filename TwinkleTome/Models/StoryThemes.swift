@@ -9,7 +9,7 @@ import Foundation
 
 enum StoryTheme: String, CaseIterable, Codable {
     case mouse = "mouse"
-    case fox = "fox"
+    case hare = "hare"
     case dragon = "dragon"
     case unicorn = "unicorn"
     case robot = "robot"
@@ -19,8 +19,8 @@ enum StoryTheme: String, CaseIterable, Codable {
         switch self {
         case .mouse:
             return "Little Mouse, Big Dreams"
-        case .fox:
-            return "Clever Fox Adventures"
+        case .hare:
+            return "Speedy Hare Adventures"
         case .dragon:
             return "Friendly Dragon Tales"
         case .unicorn:
@@ -40,8 +40,8 @@ enum StoryTheme: String, CaseIterable, Codable {
         switch self {
         case .mouse:
             return "Tiny mice with enormous hearts and courage"
-        case .fox:
-            return "Clever foxes solving problems with wit and wisdom"
+        case .hare:
+            return "Quick hares racing through meadows with grace and wisdom"
         case .dragon:
             return "Gentle dragons who breathe kindness instead of fire"
         case .unicorn:

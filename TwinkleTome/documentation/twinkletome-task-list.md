@@ -58,13 +58,12 @@ After reviewing the TwinkleTome PRD, I'll create a comprehensive task list that 
   - [X] 7.5 Add error handling for file permissions and disk space issues
   - [X] 7.6 Implement deleteStory() method for story management
 
-- [ ] 8.0 Build Saved Stories List View
-  - [ ] 8.1 Create SavedStoriesView.swift with List or LazyVStack
-  - [ ] 8.2 Design StoryRowView component showing title, date, and star icon
-  - [ ] 8.3 Implement NavigationLink to open saved stories in StoryDisplayView
-  - [ ] 8.4 Add .onDelete() modifier for swipe-to-delete functionality
-  - [ ] 8.5 Create empty state view when no stories are saved
-  - [ ] 8.6 Add pull-to-refresh using .refreshable() modifier
+- [X] 8.0 Build Saved Stories List View
+  - [X] 8.1 Create SavedStoriesView.swift with List or LazyVStack
+  - [X] 8.2 Design StoryRowView component showing title, date, and star icon
+  - [X] 8.3 Implement NavigationLink to open saved stories in StoryDisplayView
+  - [X] 8.4 Add delete functionality
+  - [X] 8.5 Create empty state view when no stories are saved
 
 - [ ] 9.0 Add Magical Animations and Visual Effects
   - [ ] 9.1 Create starry night background using SpriteKit or custom SwiftUI shapes

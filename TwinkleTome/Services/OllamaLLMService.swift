@@ -111,6 +111,59 @@ class OllamaLLMService: LLMService {
         }
     }
     
+    func translateStory(_ content: String, to language: TranslationLanguage) async throws -> String {
+        let prompt = buildTranslationPrompt(content: content, targetLanguage: language)
+        
+        let ollamaRequest = OllamaRequest(
+            model: modelName,
+            prompt: prompt,
+            stream: false,
+            options: OllamaRequest.OllamaOptions(
+                temperature: 0.3, // Lower temperature for more consistent translations
+                topP: 0.9,
+                maxTokens: 500,
+                stop: ["Human:", "Assistant:", "\n\nHuman:", "\n\nAssistant:"]
+            )
+        )
+        
+        guard let url = URL(string: "\(baseURL)/api/generate") else {
+            throw LLMServiceError.networkError("Invalid URL")
+        }
+        
+        var urlRequest = URLRequest(url: url)
+        urlRequest.httpMethod = "POST"
+        urlRequest.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        urlRequest.timeoutInterval = 60.0
+        
+        do {
+            urlRequest.httpBody = try JSONEncoder().encode(ollamaRequest)
+        } catch {
+            throw LLMServiceError.promptGenerationError
+        }
+        
+        do {
+            let (data, response) = try await session.data(for: urlRequest)
+            
+            guard let httpResponse = response as? HTTPURLResponse,
+                  httpResponse.statusCode == 200 else {
+                throw LLMServiceError.invalidResponse
+            }
+            
+            let ollamaResponse = try JSONDecoder().decode(OllamaResponse.self, from: data)
+            
+            guard let translatedText = ollamaResponse.response, !translatedText.isEmpty else {
+                throw LLMServiceError.invalidResponse
+            }
+            
+            return cleanTranslationResponse(translatedText)
+            
+        } catch is DecodingError {
+            throw LLMServiceError.invalidResponse
+        } catch {
+            throw LLMServiceError.networkError(error.localizedDescription)
+        }
+    }
+    
     // MARK: - Private Helper Methods
     private func isOllamaRunning() async -> Bool {
         guard let url = URL(string: "\(baseURL)/api/tags") else { return false }
@@ -200,7 +253,7 @@ class OllamaLLMService: LLMService {
     private func getDefaultCharacterName(for theme: StoryTheme) -> String {
         switch theme {
         case .mouse: return "Squeaky the mouse"
-        case .fox: return "Ruby the fox"
+        case .hare: return "Swift the hare"
         case .dragon: return "Ember the dragon"
         case .unicorn: return "Starlight the unicorn"
         case .robot: return "Zippy the robot"
@@ -263,6 +316,83 @@ class OllamaLLMService: LLMService {
             return !lowercased.contains("human:") &&
                    !lowercased.contains("assistant:") &&
                    !lowercased.contains("system:") &&
+                   !line.trimmingCharacters(in: .whitespaces).isEmpty
+        }
+        
+        return storyLines.joined(separator: "\n")
+    }
+    
+    private func buildTranslationPrompt(content: String, targetLanguage: TranslationLanguage) -> String {
+        let languageSpecificGuidance = getLanguageSpecificGuidance(for: targetLanguage)
+        
+        return """
+        You are an expert translator specializing in children's literature. Your task is to translate this bedtime story into \(targetLanguage.displayName) while maintaining its magical, child-friendly tone.
+        
+        TRANSLATION REQUIREMENTS:
+        - Preserve the story's emotional impact and magical feel
+        - Use age-appropriate vocabulary for children aged 3-8
+        - Maintain the narrative structure and flow
+        - Keep character names unchanged unless they have natural equivalents
+        - Preserve any direct addresses to children (keep names like "Hello [Child's name]")
+        - Ensure cultural appropriateness for \(targetLanguage.displayName)-speaking families
+        
+        \(languageSpecificGuidance)
+        
+        ORIGINAL STORY TO TRANSLATE:
+        \(content)
+        
+        Please provide only the translated story in \(targetLanguage.displayName), maintaining the exact same structure and paragraphing:
+        """
+    }
+    
+    private func getLanguageSpecificGuidance(for language: TranslationLanguage) -> String {
+        switch language {
+        case .spanish:
+            return """
+            SPANISH TRANSLATION NOTES:
+            - Use formal "usted" or informal "tú" appropriately for children
+            - Include diminutives (-ito, -ita) where they enhance the story's warmth
+            - Use Latin American Spanish that's widely understood
+            """
+        case .french:
+            return """
+            FRENCH TRANSLATION NOTES:
+            - Use "tu" form for addressing children
+            - Include appropriate French expressions for storytelling
+            - Ensure proper gender agreement for all nouns and adjectives
+            """
+        case .german:
+            return """
+            GERMAN TRANSLATION NOTES:
+            - Use "du" form for addressing children
+            - Apply proper German sentence structure and word order
+            - Include appropriate diminutives where they add warmth
+            """
+        case .italian:
+            return """
+            ITALIAN TRANSLATION NOTES:
+            - Use "tu" form for addressing children
+            - Include Italian storytelling expressions and warmth
+            - Ensure proper gender agreement and melodic flow
+            """
+        }
+    }
+    
+    private func cleanTranslationResponse(_ response: String) -> String {
+        let cleaned = response
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .replacingOccurrences(of: "\\n", with: "\n")
+            .replacingOccurrences(of: "  ", with: " ")
+        
+        // Remove any meta-commentary or translation notes
+        let lines = cleaned.components(separatedBy: .newlines)
+        let storyLines = lines.filter { line in
+            let lowercased = line.lowercased()
+            return !lowercased.contains("translation:") &&
+                   !lowercased.contains("note:") &&
+                   !lowercased.contains("guidance:") &&
+                   !lowercased.contains("here is") &&
+                   !lowercased.contains("here's") &&
                    !line.trimmingCharacters(in: .whitespaces).isEmpty
         }
         

@@ -45,6 +45,17 @@ class MockLLMService: LLMService {
         return generateMockStory(for: request)
     }
     
+    func translateStory(_ content: String, to language: TranslationLanguage) async throws -> String {
+        if shouldFail {
+            throw LLMServiceError.networkError("Mock service configured to fail")
+        }
+        
+        // Simulate translation delay
+        try await Task.sleep(nanoseconds: UInt64(responseDelay * 1_000_000_000))
+        
+        return generateMockTranslation(content: content, language: language)
+    }
+    
     private func generateMockStory(for request: StoryRequest) -> String {
         let characterName = request.childName ?? "a little friend"
         let themeDescription = request.theme.description.lowercased()
@@ -55,8 +66,8 @@ class MockLLMService: LLMService {
         case .mouse:
             story += "The tiny mouse showed \(characterName) that even the smallest creatures can have the biggest hearts. Together, they helped all the animals in the garden by sharing their cheese and making everyone smile."
             
-        case .fox:
-            story += "The clever fox taught \(characterName) how to solve problems with wisdom and creativity. They worked together to help a lost rabbit find its way home through the magical forest."
+        case .hare:
+            story += "The swift hare taught \(characterName) the value of patience and persistence. Racing through meadows together, they discovered that slow and steady wins the race, helping a tortoise reach the finish line."
             
         case .dragon:
             story += "The gentle dragon surprised \(characterName) by breathing rainbow sparkles instead of fire. They flew through the clouds, spreading joy and colorful magic to all the villages below."
@@ -78,6 +89,42 @@ class MockLLMService: LLMService {
         story += " And they all lived happily ever after. The End."
         
         return story
+    }
+    
+    private func generateMockTranslation(content: String, language: TranslationLanguage) -> String {
+        let prefix = getMockTranslationPrefix(for: language)
+        let suffix = getMockTranslationSuffix(for: language)
+        
+        // Simple mock translation - prefix + shortened content + suffix
+        let shortenedContent = String(content.prefix(100)) + "..."
+        
+        return "\(prefix) \(shortenedContent) \(suffix)"
+    }
+    
+    private func getMockTranslationPrefix(for language: TranslationLanguage) -> String {
+        switch language {
+        case .spanish:
+            return "Érase una vez..."
+        case .french:
+            return "Il était une fois..."
+        case .german:
+            return "Es war einmal..."
+        case .italian:
+            return "C'era una volta..."
+        }
+    }
+    
+    private func getMockTranslationSuffix(for language: TranslationLanguage) -> String {
+        switch language {
+        case .spanish:
+            return "...y vivieron felices para siempre. Fin."
+        case .french:
+            return "...et ils vécurent heureux pour toujours. Fin."
+        case .german:
+            return "...und sie lebten glücklich bis ans Ende ihrer Tage. Ende."
+        case .italian:
+            return "...e vissero felici e contenti. Fine."
+        }
     }
 }
 
@@ -127,6 +174,10 @@ class LLMServiceManager: ObservableObject {
     
     func generateStory(request: StoryRequest) async throws -> String {
         return try await currentService.generateStory(request: request)
+    }
+    
+    func translateStory(_ content: String, to language: TranslationLanguage) async throws -> String {
+        return try await currentService.translateStory(content, to: language)
     }
     
     func switchToMockService() {

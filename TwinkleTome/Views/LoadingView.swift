@@ -13,6 +13,7 @@ struct LoadingView: View {
     
     @State private var animationPhase = 0.0
     @State private var sparkleOpacity = 0.3
+    @State private var animationTrigger: Bool = false
     
     var body: some View {
         VStack(spacing: 30) {
@@ -24,6 +25,7 @@ struct LoadingView: View {
         .background(backgroundView)
         .onAppear {
             startAnimations()
+            animationTrigger = true
         }
     }
     
@@ -36,33 +38,79 @@ struct LoadingView: View {
     }
     
     private var animatedWand: some View {
-        Image(systemName: "wand.and.stars")
-            .font(.system(size: 60))
-            .foregroundColor(.yellow)
-            .rotationEffect(.degrees(animationPhase * 360))
-            .scaleEffect(1.0 + sin(animationPhase * .pi * 2) * 0.1)
+        ZStack {
+            // Sparkles orbiting around the wand
+            ForEach(0..<8, id: \.self) { index in
+                Image(systemName: "sparkle")
+                    .font(.system(size: 12))
+                    .foregroundColor(.yellow.opacity(0.8))
+                    .offset(
+                        x: cos(Double(index) * .pi / 4) * 50,
+                        y: sin(Double(index) * .pi / 4) * 50
+                    )
+                    .opacity(animationTrigger ? 1.0 : 0.3)
+                    .scaleEffect(animationTrigger ? 1.2 : 0.8)
+                    .animation(
+                        Animation.easeInOut(duration: 0.8)
+                            .repeatForever(autoreverses: true)
+                            .delay(Double(index) * 0.1),
+                        value: animationTrigger
+                    )
+            }
+            
+            // Central magic wand
+            Image(systemName: "wand.and.stars")
+                .font(.system(size: 60))
+                .foregroundColor(.yellow)
+                .rotationEffect(.degrees(animationPhase * 360))
+                .scaleEffect(1.0 + sin(animationPhase * .pi * 2) * 0.1)
+        }
     }
     
     private var magicTitle: some View {
-        Text("✨ Creating Magic ✨")
+        Text(creativeLoadingText)
             .font(.largeTitle)
             .fontWeight(.bold)
             .foregroundColor(.white)
-            .opacity(0.5 + sin(animationPhase * .pi * 4) * 0.5)
+            .opacity(animationTrigger ? 0.4 : 1.0)
+            .animation(
+                Animation.easeInOut(duration: 1.2).repeatForever(autoreverses: true),
+                value: animationTrigger
+            )
     }
     
     private var storyDetailsSection: some View {
         VStack(spacing: 12) {
-            Text("Weaving a tale about \(theme.displayName.lowercased())...")
+            Text(themeSpecificText)
                 .font(.headline)
                 .foregroundColor(.white.opacity(0.8))
+                .opacity(animationTrigger ? 0.5 : 1.0)
+                .animation(
+                    Animation.easeInOut(duration: 1.0).repeatForever(autoreverses: true),
+                    value: animationTrigger
+                )
             
             if let childName = childName, !childName.isEmpty {
-                Text("Just for \(childName)")
+                Text("Crafting this adventure just for \(childName)!")
                     .font(.subheadline)
-                    .foregroundColor(.white.opacity(0.6))
+                    .foregroundColor(.white.opacity(0.7))
                     .italic()
+                    .opacity(animationTrigger ? 0.6 : 1.0)
+                    .animation(
+                        Animation.easeInOut(duration: 1.3).repeatForever(autoreverses: true),
+                        value: animationTrigger
+                    )
             }
+            
+            // Animated waiting message
+            Text(randomWaitingMessage)
+                .font(.subheadline)
+                .foregroundColor(.white.opacity(0.6))
+                .opacity(animationTrigger ? 0.4 : 1.0)
+                .animation(
+                    Animation.easeInOut(duration: 1.5).repeatForever(autoreverses: true),
+                    value: animationTrigger
+                )
         }
     }
     
@@ -129,8 +177,55 @@ struct LoadingView: View {
             sparkleOpacity = 0.8
         }
     }
+    
+    // MARK: - Creative Text Properties
+    private var creativeLoadingText: String {
+        switch theme {
+        case .mouse:
+            return "🐭 Awakening Tiny Adventures 🐭"
+        case .hare:
+            return "🐰 Racing Through Magical Meadows 🌾"
+        case .dragon:
+            return "🐉 Igniting Fire & Forest Magic 🔥"
+        case .unicorn:
+            return "🦄 Weaving Starlight Dreams ✨"
+        case .robot:
+            return "🤖 Computing Robotic Wonders 🔧"
+        case .bear:
+            return "🐻 Stirring Honey-Sweet Stories 🍯"
+        }
+    }
+    
+    private var themeSpecificText: String {
+        switch theme {
+        case .mouse:
+            return "Gathering tiny paws and big courage..."
+        case .hare:
+            return "Bounding through fields with swift grace..."
+        case .dragon:
+            return "Breathing life into emerald flames..."
+        case .unicorn:
+            return "Collecting moonbeams and stardust..."
+        case .robot:
+            return "Calibrating circuits and friendship..."
+        case .bear:
+            return "Mixing honey with woodland wisdom..."
+        }
+    }
+    
+    private var randomWaitingMessage: String {
+        let messages = [
+            "Sprinkling extra magic dust...",
+            "Adding a dash of wonder...",
+            "Polishing the perfect ending...",
+            "Summoning story spirits...",
+            "Painting with imagination...",
+            "Gathering enchanted words..."
+        ]
+        return messages.randomElement() ?? "Weaving pure magic..."
+    }
 }
 
 #Preview {
-    LoadingView(theme: .mouse, childName: "Sophie")
+    LoadingView(theme: .hare, childName: "Sophie")
 }

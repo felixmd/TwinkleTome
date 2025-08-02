@@ -9,6 +9,9 @@ import SwiftUI
 
 struct ThemeSelectionView: View {
     @Binding var navigationPath: NavigationPath
+    @Binding var currentGeneratedStory: Story?
+    @Binding var currentLoadingTheme: StoryTheme?
+    @Binding var currentLoadingChildName: String?
     @State private var selectedTheme: StoryTheme?
     @State private var childName: String = ""
     @State private var selectedMoral: Moral = .none
@@ -16,8 +19,11 @@ struct ThemeSelectionView: View {
     
     @State private var viewModel = StoryGenerationViewModel()
     
-    init(navigationPath: Binding<NavigationPath>) {
+    init(navigationPath: Binding<NavigationPath>, currentGeneratedStory: Binding<Story?>, currentLoadingTheme: Binding<StoryTheme?>, currentLoadingChildName: Binding<String?>) {
         self._navigationPath = navigationPath
+        self._currentGeneratedStory = currentGeneratedStory
+        self._currentLoadingTheme = currentLoadingTheme
+        self._currentLoadingChildName = currentLoadingChildName
     }
     
     let columns = [
@@ -191,6 +197,12 @@ struct ThemeSelectionView: View {
                     if selectedTheme != nil {
                         Button(action: {
                             if let theme = selectedTheme {
+                                // Set loading parameters before navigation
+                                currentLoadingTheme = theme
+                                currentLoadingChildName = childName.isEmpty ? nil : childName
+                                print("DEBUG: Set currentLoadingTheme to: \(theme)")
+                                print("DEBUG: Set currentLoadingChildName to: \(childName.isEmpty ? "nil" : childName)")
+                                
                                 navigationPath.append("loading")
                                 Task {
                                     await viewModel.generateStory(
@@ -198,10 +210,35 @@ struct ThemeSelectionView: View {
                                         childName: childName.isEmpty ? nil : childName,
                                         moral: selectedMoral
                                     )
+                                    
+                                    print("DEBUG: Story generation completed")
+                                    print("DEBUG: Generated story exists: \(viewModel.generatedStory != nil)")
+                                    if let story = viewModel.generatedStory {
+                                        print("DEBUG: Story content preview: \(String(story.content.prefix(50)))...")
+                                    }
+                                    
                                     // Replace loading screen with story display
-                                    if viewModel.generatedStory != nil {
-                                        navigationPath.removeLast() // Remove "loading"
-                                        navigationPath.append("story")
+                                    if let story = viewModel.generatedStory {
+                                        await MainActor.run {
+                                            print("DEBUG: Setting currentGeneratedStory and navigating")
+                                            currentGeneratedStory = story
+                                            print("DEBUG: currentGeneratedStory set to: \(currentGeneratedStory?.displayTitle ?? "nil")")
+                                        }
+                                        
+                                        // Add a small delay to ensure state is updated before navigation
+                                        try? await Task.sleep(nanoseconds: 100_000_000) // 0.1 second
+                                        
+                                        await MainActor.run {
+                                            print("DEBUG: About to navigate, currentGeneratedStory is: \(currentGeneratedStory?.displayTitle ?? "nil")")
+                                            navigationPath.removeLast() // Remove "loading"
+                                            navigationPath.append("story")
+                                        }
+                                    } else {
+                                        print("ERROR: No story was generated")
+                                        await MainActor.run {
+                                            // Navigate back to theme selection if generation failed
+                                            navigationPath.removeLast()
+                                        }
                                     }
                                 }
                             }
@@ -242,28 +279,6 @@ struct ThemeSelectionView: View {
                 .edgesIgnoringSafeArea(.all)
             )
             .animation(.easeInOut(duration: 0.3), value: selectedTheme)
-        }
-        .navigationDestination(for: String.self) { destination in
-            switch destination {
-            case "loading":
-                LoadingView(
-                    theme: selectedTheme ?? .mouse,
-                    childName: childName.isEmpty ? nil : childName
-                )
-                .navigationBarBackButtonHidden(true)
-            case "story":
-                if let story = viewModel.generatedStory {
-                    StoryDisplayView(story: story, navigationPath: $navigationPath)
-                        .navigationBarBackButtonHidden(true)
-                } else {
-                    ErrorView(message: "Story generation failed") {
-                        navigationPath.removeLast(navigationPath.count)
-                        viewModel.reset()
-                    }
-                }
-            default:
-                EmptyView()
-            }
         }
     }
     
@@ -400,6 +415,11 @@ struct ErrorView: View {
 
 #Preview {
     NavigationStack {
-        ThemeSelectionView(navigationPath: .constant(NavigationPath()))
+        ThemeSelectionView(
+            navigationPath: .constant(NavigationPath()), 
+            currentGeneratedStory: .constant(nil),
+            currentLoadingTheme: .constant(nil),
+            currentLoadingChildName: .constant(nil)
+        )
     }
 }
