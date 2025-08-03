@@ -49,7 +49,7 @@ struct SavedStoryDetailView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(
             LinearGradient(
-                gradient: Gradient(colors: [.black.opacity(0.9), .purple.opacity(0.4)]),
+                gradient: Gradient(colors: [.black, .purple]),
                 startPoint: .top,
                 endPoint: .bottom
             )
@@ -106,7 +106,7 @@ struct SavedStoryDetailView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(
             LinearGradient(
-                gradient: Gradient(colors: [.black.opacity(0.9), .red.opacity(0.3)]),
+                gradient: Gradient(colors: [.black, .red]),
                 startPoint: .top,
                 endPoint: .bottom
             )

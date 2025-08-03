@@ -208,7 +208,7 @@ struct SavedStoriesView: View {
     
     private var backgroundGradient: some View {
         LinearGradient(
-            gradient: Gradient(colors: [.black.opacity(0.8), .indigo.opacity(0.6)]),
+            gradient: Gradient(colors: [.black, .indigo]),
             startPoint: .top,
             endPoint: .bottom
         )
